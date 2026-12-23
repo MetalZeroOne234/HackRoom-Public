@@ -8,7 +8,8 @@ self.addEventListener('fetch', (ev) => {
   ev.respondWith((async () => {
     const caixa = await caches.open(CAIXA);
     try {
-      const resposta = await fetch(request);
+      // A página em si é sempre conferida com o servidor: sem isto, o navegador reaproveita a antiga por uns minutos.
+      const resposta = await (request.mode === 'navigate' ? fetch(request.url, { cache: 'no-cache' }) : fetch(request));
       if (resposta.ok) await caixa.put(request, resposta.clone());
       return resposta;
     } catch {
